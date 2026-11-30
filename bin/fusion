@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Fusion MCP client CLI: script|shot|read|undo|state|params|timeline|documents
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+exec "${CFM_PYTHON:-python3}" "$ROOT/fusion/client.py" "$@"

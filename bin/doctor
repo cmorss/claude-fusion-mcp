@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# doctor [--json] [--no-mcp]: which machine is this, which roles, is the topology working, exact fixes.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+exec "${CFM_PYTHON:-python3}" -c 'import sys; sys.path.insert(0, sys.argv[1]); from core.doctor_cli import main; sys.exit(main(sys.argv[2:]))' "$ROOT" "$@"

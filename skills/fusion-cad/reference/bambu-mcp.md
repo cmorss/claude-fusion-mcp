@@ -1,0 +1,1 @@
+../../../docs/bambu-mcp.md

@@ -1,0 +1,85 @@
+# Example printcheck config: the tablet stand (see ~/code/home-assistant/kiosk/stand/fusion).
+# Plain Python, prepended to printcheck/engine.py and run inside Fusion (pv, math, root, design ... come from fusion/lib/core.py).
+# Names that the engine reads: PARTS (required), CFG, ALLOW, SKIP_SMALL, HEAVY_GROUPS, ACCEPT_KNIFE, BRIDGE_NOTE, probes(), SWEEP.
+
+# component name -> STL stem and the rotation that puts the part in PRINT orientation (applied in order, about world axes)
+PARTS = {
+    'Shell': dict(stl='shell', rot=[]),                          # open end (z = 3) down
+    'Ballast Cup': dict(stl='ballast_cup', rot=[]),              # floor down
+    'Ballast Lid': dict(stl='ballast_lid', rot=[]),              # chamfered face down
+    'Disc': dict(stl='disc', rot=[('x', -90)]),                  # front face (+Y) down
+    'Cradle Right': dict(stl='cradle_right', rot=[('x', 90)]),   # back face (-Y) down
+    'Cradle Left': dict(stl='cradle_left', rot=[('x', 90)]),
+    'Cable Clip': dict(stl='cable_clip', rot=[('x', -90)]),      # glue plate down, ring up
+    'Arm': dict(stl='arm', rot=[('y', -90)]),                    # lies on its side
+}
+
+CFG = dict(min_angle=46.0,   # Bambu Studio's auto supports flag faces at exactly 45.0 deg: design for 46+ (docs/printing.md)
+           max_bridge=10.0, min_wall=1.2, pattern_prefixes=('Rows', 'Around', 'Apex ring', 'Pattern'))
+
+HEAVY_GROUPS = ['Perforations']                       # timeline groups to suppress before running (3,000 hole faces make it 56 s instead of 0.7 s)
+SKIP_SMALL = {'Shell': (30.0, 3.0)}                   # perforation holes: faces < 30 mm2 and < 3 mm across are skipped
+
+ALLOW = [
+    'perforation hole faces on the Shell are skipped (blind holes bridge by design)',
+    'flat ceilings up to max_bridge (10 mm) across are reported as "bridge" (not flagged): M3/M4 bores, bolt seat, window tops',
+    'Shell/Cup knife edges at the boss-to-wall and sleeve-to-wall junctions (z < 12 mm, radius > 36 mm): hidden behind the cup, not loaded',
+]
+
+
+def ACCEPT_KNIFE(part, p):
+    return part in ('Shell', 'Ballast Cup') and p[2] < 12.0 and math.hypot(p[0], p[1]) > 36.0
+
+
+def BRIDGE_NOTE(part, b):
+    if part == 'Shell' and b['across'] is not None and b['across'] <= 4.5 and float(b['z'].split('..')[0]) < 8:
+        return 'accepted: insert-bore ceiling'
+    if part == 'Shell' and b['across'] is not None and b['across'] <= 10:
+        return 'accepted: bolt-head seat <= 10 mm'
+    return 'WARN closed-cavity flat ceiling' if part == 'Shell' else ''
+
+
+# joint sweep: the tilting parts rotate about X through the pivot; the model sits at tilt 12 deg
+SWEEP = dict(base_deg=12, poses=[0, 12, 25], axis=(1, 0, 0), center=lambda: (0.0, pv('pivot_y'), pv('pivot_z')),
+             movers=['Disc', 'Cradle Right', 'Cradle Left', 'Tablet', 'Cable Clip'], fixed=['Shell', 'Arm', 'Ballast Cup', 'Ballast Lid'])
+
+
+# must-be-in / must-be-out-of-solid probes: (part, label, point in COMPONENT coordinates mm, 'in'|'out').
+# A probe is a claim about the design: check it against the intended voids too.
+def probes():
+    """(part, label, point in COMPONENT coordinates mm, must_be 'in'|'out')"""
+    ys, zs, ca, sa = pv('arm_ys'), pv('arm_s_z'), math.cos(pv('arm_angle')), math.sin(pv('arm_angle'))
+    ax = (0.0, ca, sa); w = (0.0, sa, -ca)
+    def sec(s, x, ww):
+        return (x, ys + s * ca + ww * sa, zs + s * sa - ww * ca)
+    s_end = -(pv('tenon_len') + 0.6)
+    out = []
+    tw, tx, tf, cl = pv('tenon_w') + pv('tenon_clr'), pv('tenon_x') + pv('tenon_clr'), pv('tenon_f') + 0.6 * pv('tenon_clr'), 2.5
+    for lab, (x, ww) in (('centre', (0, 0)), ('upper-rear corner', (0, -0.85 * tw)), ('lower corner (beside the bolt hole)', (2.5, 0.8 * tw)), ('flat +x', (0.85 * tx, 0.3 * tf)), ('flat -x', (-0.85 * tx, -0.3 * tf))):
+        p = sec(s_end, x, ww)
+        out.append(('Shell', 'solid 2.5 mm behind the tenon tunnel end: ' + lab, (p[0] - cl * ax[0], p[1] - cl * ax[1], p[2] - cl * ax[2]), 'in'))
+    out.append(('Shell', 'tunnel interior (axis, s=-5)', sec(-5.0, 0, 0), 'out'))
+    out.append(('Shell', 'bolt hole interior', (0.0, pv('y_bolt'), pv('z_seat') + 3.0), 'out'))
+    for sx in (-1, 1):
+        out.append(('Shell', 'solid beside the bolt hole (+-5 mm, above the seat)', (sx * 5.0, pv('y_bolt'), pv('z_seat') + 6.0), 'in'))
+    out.append(('Shell', 'solid between tunnel and bolt seat (above the seat)', (0.0, pv('y_bolt') + 1.5, pv('z_seat') + 3.0), 'in') if False else ('Shell', 'wall above the dome at the arm exit', (0.0, ys + 8.0 * ca * 0 - 3.0 * ca, zs - 3.0 * sa + 0.0) if False else sec(-3.0, 6.0 + 4.0, 0.0), 'in'))
+    PY, PZ = pv('pivot_y'), pv('pivot_z')
+    for n, sx in (('Cradle Right', 1), ('Cradle Left', -1)):
+        v_root = pv('hh0') + pv('v_clr_top') + pv('ret_t') - pv('tongue_len')
+        xin = pv('hook_x') - pv('hook_w') / 2
+        out.append((n, 'tongue mid-thickness 10 mm above the root', (sx * pv('hook_x'), PY + pv('n_pb') + pv('tongue_t') / 2, PZ + v_root + 10.0), 'in'))
+        out.append((n, 'tongue root block (just above the relief)', (sx * pv('hook_x'), PY + pv('n_pb') + 1.5, PZ + v_root + 2.0), 'in'))
+        out.append((n, 'hook slot (void)', (sx * (xin - pv('slot_w') / 2), PY + pv('n_pb') + 2.0, PZ + v_root + 12.0), 'out'))
+        out.append((n, 'slot relief circle (void)', (sx * (xin - pv('slot_w') / 2), PY + pv('n_pb') + 2.0, PZ + v_root + pv('slot_relief_d') / 2 - pv('slot_w') / 2), 'out') if 'slot_relief_d' in [p.name for p in design().userParameters] else (n, 'hook slot root (void)', (sx * (xin - pv('slot_w') / 2), PY + pv('n_pb') + 2.0, PZ + v_root + 0.6), 'out'))
+        for v in (-40.0, -20.0, 0.0, 20.0, 40.0):
+            for nn in (pv('n_pf') + 1.0, pv('n_pf') + pv('tt') / 2, pv('n_tf') - 0.5):
+                out.append((n, 'USB-C keep-out: short edge (v=%+.0f, n=%.1f) must be empty' % (v, nn), (sx * (pv('tab_w') / 2 + pv('case_extra')), PY + nn, PZ + v), 'out'))
+    out.append(('Arm', 'M5 pivot hole centre (void)', (0.0, PY, PZ), 'out'))
+    out.append(('Arm', 'lug wall beside the hole', (0.0, PY + 5.2, PZ), 'in'))
+    out.append(('Arm', 'tenon core', sec(-10.0, 0, 0), 'in'))
+    out.append(('Disc', 'M5 hole centre (void)', (pv('ear_gap') / 2 + pv('ear_t') / 2, PY, PZ), 'out'))
+    out.append(('Disc', 'disc plate centre', (20.0, PY + pv('disc_back_n') + pv('disc_t') * 0.75, PZ + 10.0), 'in'))
+    out.append(('Ballast Cup', 'cable notch (void)', (0.0, -pv('r_out') + 2.0, 0.6), 'out'))
+    out.append(('Ballast Cup', 'floor', (10.0, 10.0, 1.0), 'in'))
+    out.append(('Ballast Lid', 'lid centre', (0.0, 0.0, pv('cup_fill_z') + pv('lid_t') / 2), 'in'))
+    return out

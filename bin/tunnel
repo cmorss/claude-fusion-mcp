@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# tunnel start|stop|status|launchd-plist|install-launchd|keepawake (see tunnel/tunnel.py)
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+exec "${CFM_PYTHON:-python3}" "$ROOT/tunnel/tunnel.py" "$@"

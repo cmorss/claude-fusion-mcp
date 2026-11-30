@@ -1,0 +1,14 @@
+[project]
+name = "claude-fusion-mcp"
+version = "0.1.0"
+description = "Design 3D-printable parts with Claude + Autodesk Fusion (MCP) + Bambu Studio, from any machine"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+mesh = ["numpy", "trimesh", "scipy"]     # only for printcheck/orient_stl.py and stl_overhangs.py
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

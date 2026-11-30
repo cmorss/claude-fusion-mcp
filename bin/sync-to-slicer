@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# sync-to-slicer PATH [PATH...] [--to REMOTE_DIR]: copy part files (STL/3MF/STEP) to the slicer host so the Bambu MCP
+# server and slicecheck can read them. Default destination: <bambu_workspace>/parts/ on the slicer host. Prints the
+# slicer-host paths to use in tool calls ("all paths in Bambu MCP tool calls are slicer-host paths").
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+exec "${CFM_PYTHON:-python3}" "$ROOT/core/sync_cmd.py" "$@"

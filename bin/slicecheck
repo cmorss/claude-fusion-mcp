@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# slice STLs with Bambu Studio on the slicer host and report supports
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+exec "${CFM_PYTHON:-python3}" "$ROOT/slicecheck/slicecheck.py" "$@"

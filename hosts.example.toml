@@ -1,0 +1,17 @@
+# Copy to ~/.config/claude-fusion/hosts.toml and edit. One file per machine you run Claude Code on.
+# "local" always means THIS machine. Names under [hosts.*] are other machines reached over ssh.
+
+# Where Fusion Desktop runs (Preferences > General > API > Fusion MCP Server switched on).
+fusion_host = "m4"
+# Where Bambu Studio is installed (the Bambu MCP server and the slice checker run there).
+slicer_host = "m4"
+fusion_port = 27182
+
+# Paths on the slicer host.
+bambu_repo = "~/code/bambustudio-mcp"
+bambu_workspace = "~/bambu-mcp-work"
+bambu_allowed_versions = "02.08.02.61"     # extra Bambu Studio versions the MCP server may accept
+
+[hosts.m4]
+target = "cmorss@M4-Max-64G-Macbook.local"
+key = "~/.ssh/id_ed25519_m4max"

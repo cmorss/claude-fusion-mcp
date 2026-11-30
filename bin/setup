@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# setup [--dry-run] [--force]: register the fusion and bambu MCP servers with Claude Code (user scope) for this machine's topology.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+exec "${CFM_PYTHON:-python3}" -c 'import sys; sys.path.insert(0, sys.argv[1]); from core.setup_cmd import main; sys.exit(main(sys.argv[2:]))' "$ROOT" "$@"

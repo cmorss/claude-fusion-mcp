@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# read-only print-readiness check on the active Fusion document
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+exec "${CFM_PYTHON:-python3}" "$ROOT/printcheck/run.py" "$@"
