@@ -10,7 +10,7 @@ def run(host, command, timeout=60, check=False):
     PATH so ~/.local/bin and /opt/homebrew/bin tools (uv, claude, gh) are found."""
     pre = 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"; '
     if host.is_local:
-        argv = ["bash", "-c", command]
+        argv = ["bash", "-c", pre + command]
     else:
         argv = host.ssh_base() + [pre + command]
     return subprocess.run(argv, capture_output=True, text=True, timeout=timeout, check=check)
