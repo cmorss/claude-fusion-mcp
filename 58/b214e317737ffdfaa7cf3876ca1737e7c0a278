@@ -1,0 +1,133 @@
+.gitignore
+  s_17c3d6c9739b27::t_e1a3e94d850701 1-8
+AGENTS.md
+  s_17c3d6c9739b27::t_1484ee1302c240 1-41
+Makefile
+  s_17c3d6c9739b27::t_dd2bda89abcb10 1-5
+README.md
+  s_17c3d6c9739b27::t_4ff9041ffb8260 1-95
+bin/_py.sh
+  s_17c3d6c9739b27::t_516d815df6031e 1-3
+bin/doctor
+  s_17c3d6c9739b27::t_d8db62f6c2a7da 1-4
+bin/fusion
+  s_17c3d6c9739b27::t_496bc77f8a31e4 1-4
+bin/install-skill
+  s_17c3d6c9739b27::t_79a74f5687c939 1-18
+bin/printcheck
+  s_17c3d6c9739b27::t_a9e70c9600400c 1-4
+bin/setup
+  s_17c3d6c9739b27::t_e8f8a69e8e5046 1-4
+bin/slicecheck
+  s_17c3d6c9739b27::t_3cebc56eb55cb7 1-4
+bin/sync-to-slicer
+  s_17c3d6c9739b27::t_f648306b808ab1 1-6
+bin/tunnel
+  s_17c3d6c9739b27::t_0b76b1d5c6b1b3 1-4
+core/__init__.py
+  s_17c3d6c9739b27::t_c914918accc9f5 1
+core/config.py
+  s_17c3d6c9739b27::t_a182bf64d1b260 1-163
+core/doctor.py
+  s_17c3d6c9739b27::t_e2f979677b5a9d 1-265
+core/doctor_cli.py
+  s_17c3d6c9739b27::t_0dcfc70729d09a 1-17
+core/hostrun.py
+  s_17c3d6c9739b27::t_17a5b30b7d32b8 1-39
+core/setup_cmd.py
+  s_17c3d6c9739b27::t_f296ee31b5da34 1-111
+core/sync_cmd.py
+  s_17c3d6c9739b27::t_d34cf6419b45b3 1-36
+docs/bambu-mcp.md
+  s_17c3d6c9739b27::t_50b0cd8b600aab 1-36
+docs/fusion-api-pitfalls.md
+  s_17c3d6c9739b27::t_a5759447fd1572 1-43
+docs/machines.md
+  s_17c3d6c9739b27::t_57fa77d2e67a83 1-63
+docs/printing.md
+  s_17c3d6c9739b27::t_01d836dd4567df 1-25
+docs/review.md
+  s_17c3d6c9739b27::t_88fcabffed7320 1-23
+docs/workflow.md
+  s_17c3d6c9739b27::t_7d58eff50a5fd5 1-31
+examples/tablet-stand/README.md
+  s_17c3d6c9739b27::t_b8cc83120e8c00 1-7
+examples/tablet-stand/printcheck_config.py
+  s_17c3d6c9739b27::t_7ba8e5334b9ff8 1-85
+fusion/client.py
+  s_17c3d6c9739b27::t_328a157e3381fb 1-265
+fusion/lib/__init__.py
+  s_17c3d6c9739b27::t_014cb52676a0c0 1-3
+fusion/lib/core.py
+  s_17c3d6c9739b27::t_5ba5437e5f3295 1-157
+fusion/lib/features.py
+  s_17c3d6c9739b27::t_87f8995470303f 1-141
+fusion/lib/joints.py
+  s_17c3d6c9739b27::t_3ab70bdf51ff50 1-74
+fusion/lib/sketch.py
+  s_17c3d6c9739b27::t_eda45895908b34 1-125
+fusion/lib/tee.py
+  s_17c3d6c9739b27::t_256757e5bc4e3f 1-21
+fusion/lib/view.py
+  s_17c3d6c9739b27::t_111930f13bc541 1-76
+fusion/scripts/readback.py
+  s_17c3d6c9739b27::t_e5efafc16bf350 1-39
+hosts.example.toml
+  s_17c3d6c9739b27::t_b2b3651a635de7 1-17
+printcheck/engine.py
+  s_17c3d6c9739b27::t_4a117a58cca6b2 1-315
+printcheck/orient_stl.py
+  s_17c3d6c9739b27::t_6f984883699ad6 1-60
+printcheck/run.py
+  s_17c3d6c9739b27::t_2591aa34cac76b 1-55
+printcheck/stl_overhangs.py
+  s_17c3d6c9739b27::t_5187358cc329b3 1-79
+pyproject.toml
+  s_17c3d6c9739b27::t_ae3d53656b38d0 1-14
+skills/fusion-cad/SKILL.md
+  s_17c3d6c9739b27::t_ad5712ce18da0c 1-68
+skills/fusion-cad/reference/bambu-mcp.md
+  s_17c3d6c9739b27::t_f158883b4a78e5 1
+skills/fusion-cad/reference/fusion-api-pitfalls.md
+  s_17c3d6c9739b27::t_c4e0be6205e960 1
+skills/fusion-cad/reference/machines.md
+  s_17c3d6c9739b27::t_ce14ea7252ef1a 1
+skills/fusion-cad/reference/printing.md
+  s_17c3d6c9739b27::t_2307a5e94c7bbb 1
+skills/fusion-cad/reference/review.md
+  s_17c3d6c9739b27::t_1358e6c5be9953 1
+skills/fusion-cad/reference/workflow.md
+  s_17c3d6c9739b27::t_72605fbc1d578f 1
+slicecheck/_remote.py
+  s_17c3d6c9739b27::t_203767dc0bc630 1-95
+slicecheck/slicecheck.py
+  s_17c3d6c9739b27::t_30221c0273e21f 1-268
+tests/conftest.py
+  s_17c3d6c9739b27::t_68d24af9e84760 1-3
+tests/test_config.py
+  s_17c3d6c9739b27::t_64b2794ebcda77 1-59
+tests/test_doctor.py
+  s_17c3d6c9739b27::t_eff51ce6c90a57 1-86
+tests/test_lib_and_client.py
+  s_17c3d6c9739b27::t_f312141700ab24 1-45
+tests/test_setup.py
+  s_17c3d6c9739b27::t_5009af34aff6d4 1-44
+tunnel/tunnel.py
+  s_17c3d6c9739b27::t_4ee5a40c1aa00b 1-157
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "58b214e317737ffdfaa7cf3876ca1737e7c0a278",
+  "prompts": {},
+  "sessions": {
+    "s_17c3d6c9739b27": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1095f969-8cb3-4517-aae7-cd0a05274dfa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Charlie Morss <charlie.morss@gmail.com>"
+    }
+  }
+}
