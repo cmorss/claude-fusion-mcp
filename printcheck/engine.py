@@ -3,12 +3,12 @@
 #   1 overhangs   2 knife edges   3 thin walls   4 must-be-in/out-of-solid probes   5 interference over a joint sweep
 # The project config (printcheck/config.py-style file, see examples/) is prepended before this file and defines:
 #   PARTS, CFG(optional), ALLOW(optional), SKIP_SMALL(optional), HEAVY_GROUPS(optional), ACCEPT_KNIFE(optional),
-#   BRIDGE_NOTE(optional), probes() (optional), SWEEP (optional)
+#   BRIDGE_NOTE(optional), probes() (optional), SWEEP (optional: joint poses), MOVES (optional: assembly sweep, see sweep.py)
 # fusion/lib/core.py is prepended before both. Run through printcheck/run.py.
 import json, time
 
 _CFG = dict(max_bridge=10.0, min_wall=1.2, grid=5, wall_rays=2, max_wall_rays_per_part=400, interference=True,
-            min_angle=45.0, pattern_prefixes=('Pattern',))
+            min_angle=45.0, pattern_prefixes=('Pattern',), sweep=True)
 try:
     _CFG.update(CFG)
 except NameError:
@@ -281,6 +281,9 @@ def run(context):
     run_probes(rep)
     if CFG['interference'] and SWEEP:
         interference(rep)
+    sweep_lines_ = []
+    if CFG['sweep'] and 'MOVES' in globals() and MOVES and 'assembly_sweep' in globals():
+        sweep_lines_ = assembly_sweep(rep)
     rep['seconds'] = round(time.time() - t0, 1)
     L = ['PRINTCHECK  (heavy groups: %s; %.1fs; overhang below %.1f deg from horizontal; allow-list: %d rules)' % (
         ', '.join('%s %s' % (k, 'suppressed' if v else 'ACTIVE (slow)') for k, v in rep['heavy_groups'].items()) or 'none', rep['seconds'], CFG['min_angle'], len(ALLOW))]
@@ -311,5 +314,6 @@ def run(context):
     if 'interference' in rep:
         for pose in SWEEP['poses']:
             L.append('interference pose %s: %s' % (pose, rep['interference'][pose] or 'none'))
+    L.extend(sweep_lines_)
     print('\n'.join(L))
     print('JSON:' + json.dumps(rep))

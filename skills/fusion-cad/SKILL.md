@@ -29,7 +29,7 @@ Today: **M5 `DeathStar`** = Claude host only. **M4 `M4-Max-64G-Macbook.local`** 
 | `fusion state [--save F / --diff F]`, `params`, `timeline`, `documents` | read-only read-back of the live document |
 | `fusion script FILE [--lib] [--readonly] [--autosave MSG] [--guard G:N]` | run a Fusion API script (`--lib` prepends `fusion/lib`: sketches, features, joints, views, export) |
 | `fusion shot OUT.png [W H]`, `fusion undo`, `fusion fetch REMOTE LOCAL` | screenshot, undo one step, copy exports from the Fusion host |
-| `printcheck CONFIG.py [--tag T]` | read-only print-readiness check (overhangs, knife edges, thin walls, probes, joint sweep) |
+| `printcheck CONFIG.py [--tag T] [--no-sweep]` | read-only print-readiness check (overhangs, knife edges, thin walls, probes, joint sweep, assembly insertion-path sweep) |
 | `slicecheck STL_DIR [--only a,b] [--spec F]` | Bambu Studio CLI slices on the slicer host: grams, support grams and where |
 | `sync-to-slicer FILES` | copy parts to the slicer host |
 | `tunnel start/stop/status/keepawake` | tunnel to Fusion; hold the Fusion host awake |
@@ -41,6 +41,7 @@ If the Fusion MCP tools (`mcp__fusion__*`) are loaded in the session, use them; 
 
 ## Review after every build or edit step ([reference/review.md](reference/review.md))
 1. **Looks right**: whole-assembly screenshots from fixed cameras, then a close-up and a section of EVERY interface between parts.
+1b. **Can it be assembled?** `printcheck` also sweeps every insertion path (`MOVES` in the project config, `printcheck/sweep.py`: slide each part to its place in steps and measure the overlap; `SWEEP FAIL` = it cannot be put together) and check that every fastener is reachable with a tool in assembly order.
 2. **Strength**: follow the load path; sharp inside corners, thin sections, short engagements; do the arithmetic for the critical section.
 3. **Printability in print orientation**: section through every hollow part, `printcheck`, `slicecheck`.
 Numbers (interference, volumes, printcheck) **do not replace looking**; humans found problems by eye that all numeric checks passed. Pass this checklist into every subagent that builds CAD.

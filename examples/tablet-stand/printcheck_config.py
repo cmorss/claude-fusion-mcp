@@ -1,6 +1,6 @@
-# Example printcheck config: the tablet stand (see ~/code/home-assistant/kiosk/stand/fusion).
-# Plain Python, prepended to printcheck/engine.py and run inside Fusion (pv, math, root, design ... come from fusion/lib/core.py).
-# Names that the engine reads: PARTS (required), CFG, ALLOW, SKIP_SMALL, HEAVY_GROUPS, ACCEPT_KNIFE, BRIDGE_NOTE, probes(), SWEEP.
+# printcheck config for the stand (MASTER copy; ~/code/claude-fusion-mcp/examples/tablet-stand/printcheck_config.py is a snapshot of it).
+# Run: build/printcheck.sh [tag]  (library engine in claude-fusion-mcp/printcheck, read-only; this file is prepended to it and runs inside Fusion).
+# Names that the engine reads: PARTS (required), CFG, ALLOW, SKIP_SMALL, HEAVY_GROUPS, ACCEPT_KNIFE, BRIDGE_NOTE, probes(), SWEEP (joint poses), MOVES (assembly sweep).
 
 # component name -> STL stem and the rotation that puts the part in PRINT orientation (applied in order, about world axes)
 PARTS = {
@@ -23,7 +23,7 @@ SKIP_SMALL = {'Shell': (30.0, 3.0)}                   # perforation holes: faces
 ALLOW = [
     'perforation hole faces on the Shell are skipped (blind holes bridge by design)',
     'flat ceilings up to max_bridge (10 mm) across are reported as "bridge" (not flagged): M3/M4 bores, bolt seat, window tops',
-    'Shell/Cup knife edges at the boss-to-wall and sleeve-to-wall junctions (z < 12 mm, radius > 36 mm): hidden behind the cup, not loaded',
+    'Shell/Cup knife edges at the boss-to-wall junction of the shell and where the cup channel sleeve meets the cup wall (cup: z < 12 mm, or radius > 36 mm on the sleeve flanks): not loaded',
 ]
 
 
@@ -42,6 +42,33 @@ def BRIDGE_NOTE(part, b):
 # joint sweep: the tilting parts rotate about X through the pivot; the model sits at tilt 12 deg
 SWEEP = dict(base_deg=12, poses=[0, 12, 25], axis=(1, 0, 0), center=lambda: (0.0, pv('pivot_y'), pv('pivot_z')),
              movers=['Disc', 'Cradle Right', 'Cradle Left', 'Tablet', 'Cable Clip'], fixed=['Shell', 'Arm', 'Ballast Cup', 'Ballast Lid'])
+
+
+# ASSEMBLY SWEEP ("can it be assembled?", docs/review.md step 1b): each part is slid along its insertion path and its overlap with every
+# other visible solid is measured (library printcheck/sweep.py). direction = the way the part travels while it is assembled; distance 0 =
+# the modelled (final) position. Fails on any overlap above tol_mm3 (0.01 mm3 = numeric noise).
+def tablet_normal(sign=1.0):          # tablet normal (back-to-front of the cradle) at the model's tilt
+    return (0.0, sign * math.cos(pv('tilt')), sign * math.sin(pv('tilt')))
+
+
+MOVES = [
+    # base: assembly order is lid on the cup (shot inside) -> cup into the shell -> arm into the shell -> disc/cradle onto the arm -> tablet in
+    dict(name='Lid down into the Cup (before the cup goes into the Shell)', part='Ballast Lid', direction='-z', distance_mm=10, step_mm=0.5, relative_to=['Ballast Cup']),
+    dict(name='Cup up into the Shell (each boss slides in its channel)', part='Ballast Cup', direction='+z', distance_mm=65, step_mm=1),
+    # the tenon enters the hex tunnel along the arm axis (into the shell: down and toward the base centre)
+    dict(name='Arm tenon into the Shell tunnel', part='Arm', direction=lambda: (0.0, -math.cos(pv('arm_angle')), -math.sin(pv('arm_angle'))),
+         distance_mm=lambda: pv('tenon_len') + 2.0, step_mm=0.5, relative_to=['Shell', 'Ballast']),
+    # disc + cradle halves + clips are one rigid group when the fork goes over the arm lug: the group comes from the front (-n)
+    dict(name='Disc + cradle + clips onto the Arm lug (fork over the lug)', part=['Disc', 'Cradle', 'Cable Clip'], direction=lambda: tablet_normal(-1.0), distance_mm=30, step_mm=1,
+         relative_to=['Arm', 'Shell', 'Ballast']),
+    # the seam dovetail keys / half-lap run along the tablet normal (both senses are clear)
+    dict(name='Cradle right half onto the left half (dovetail keys along the tablet normal)', part='Cradle Right', direction=lambda: tablet_normal(-1.0), distance_mm=30, step_mm=1,
+         relative_to=['Cradle Left']),
+    # the tablet is pressed in along -n; its top edge must pass the two hook lips (lip_over 2.5 mm): a SNAP, so overlap is expected there.
+    # expect_mm3 is the budget for that lip overlap (measured 718 mm3 peak on 2026-11-30); the sweep fails if anything else gets in the way.
+    dict(name='Tablet pressed into the Cradle (snap over the hook lips)', part='Tablet', direction=lambda: tablet_normal(-1.0), distance_mm=30, step_mm=1, relative_to=['Cradle'],
+         expect_mm3=800.0, note='snap-fit: the hook tongues flex over the top edge (strength review)'),
+]
 
 
 # must-be-in / must-be-out-of-solid probes: (part, label, point in COMPONENT coordinates mm, 'in'|'out').
@@ -81,5 +108,16 @@ def probes():
     out.append(('Disc', 'disc plate centre', (20.0, PY + pv('disc_back_n') + pv('disc_t') * 0.75, PZ + 10.0), 'in'))
     out.append(('Ballast Cup', 'cable notch (void)', (0.0, -pv('r_out') + 2.0, 0.6), 'out'))
     out.append(('Ballast Cup', 'floor', (10.0, 10.0, 1.0), 'in'))
+    br, cw = pv('boss_r'), pv('chan_wall')
+    for k in range(3):                       # the 3 channels (boss angles 90 / 210 / 330 deg, same pattern as the shell bosses)
+        a = math.radians(90 + 120 * k); ca_, sa_ = math.cos(a), math.sin(a)
+        def at(r, x, z): return (r * ca_ - x * sa_, r * sa_ + x * ca_, z)       # radial r, sideways x
+        out.append(('Ballast Cup', 'channel %d: boss clearance (void) 0.2 mm inside the boss tip' % k, at(br - pv('boss_d') / 2 - pv('chan_clr') / 2, 0, 30.0), 'out'))
+        out.append(('Ballast Cup', 'channel %d: wall under the channel bottom (solid)' % k, at(pv('chan_bottom_r') - cw / 2, 0, 30.0), 'in'))
+        out.append(('Ballast Cup', 'channel %d: side wall beside the channel (solid)' % k, at(br + 3.0, pv('chan_w') / 2 + cw / 2, 30.0), 'in'))
+        out.append(('Ballast Cup', 'channel %d: open at the rim (void)' % k, at(br, 0, pv('cup_top_z') - 0.5), 'out'))
+        out.append(('Ballast Cup', 'channel %d: floor under the channel (solid)' % k, at(br + 2.5, 0, pv('cup_floor_t') - 0.5), 'in'))
+        out.append(('Ballast Lid', 'lid notch %d: clear of the sleeve (void)' % k, at(pv('chan_inner_r') + 0.05, 0, pv('cup_fill_z') + pv('lid_t') / 2), 'out'))
+        out.append(('Ballast Lid', 'lid %d: solid just beyond the notch' % k, at(pv('chan_inner_r') - 0.3, 0, pv('cup_fill_z') + pv('lid_t') / 2), 'in'))
     out.append(('Ballast Lid', 'lid centre', (0.0, 0.0, pv('cup_fill_z') + pv('lid_t') / 2), 'in'))
     return out

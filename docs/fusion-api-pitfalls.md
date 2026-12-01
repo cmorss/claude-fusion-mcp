@@ -41,3 +41,8 @@ Scripts run through `fusion_mcp_execute` with `featureType: "script"`: Python wi
 - `ui.activeCommand` is `SelectCommand` when idle (it may read `OrbitCommand` while Charlie orbits).
 - Save before any risky action; keep a `state --save` snapshot.
 - Output is capped at 1 MiB (see workflow.md); keep prints small.
+
+## Boolean checks on temporary bodies (assembly sweep)
+- `TemporaryBRepManager.booleanOperation(target, tool, type)` changes the TARGET only; the tool can be reused across calls. Copy the moving part (`tbm.copy(body_proxy)`: a proxy is already in world position), `tbm.transform(copy, matrix)` to slide it, and intersect it with the (once-copied) other bodies. An empty intersection raises `RuntimeError`: treat that as 0.
+- Intersection volume comes back in cm3 (x1000 for mm3). Face contact (a part sitting on another) gives 0, not noise; a 0.005 mm3 result is numeric noise.
+- Do not name a config variable `_n` or `_v`: the engine's own loop leaves values in them.

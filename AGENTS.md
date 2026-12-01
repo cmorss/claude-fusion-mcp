@@ -13,6 +13,7 @@ Run `bin/doctor`. Roles: **Claude host** (where you run), **Fusion host** (Autod
 - **Save often** (`--autosave`, or `autosave()` at the end of a script). Snapshot with `state --save`.
 - **Suppress heavy features while editing** (named timeline group), unsuppress before inspecting, printcheck or exporting.
 - **Review after every step** (docs/review.md): (1) looks right: whole-assembly fixed-camera views AND a close-up/section of every interface; (2) strength: load path, sharp corners, thin sections; (3) printability: sections of hollow parts, `bin/printcheck`, `bin/slicecheck`. **Numbers do not replace looking.**
+- **Check it can be assembled** (review step 1b): list every insertion path in the project's printcheck `MOVES` (`printcheck/sweep.py` slides each part into place and measures the overlap; `SWEEP FAIL` = fix the geometry), and check every fastener is reachable with a tool in assembly order. A clean interference check of the final pose does not mean the parts go together.
 - Verify every pattern by removed volume (a wrong compute type drops holes silently).
 - Keep script output small (the server returns at most 1 MiB, cumulatively; the client reads a file fallback).
 - Report what you did, what the review found, and what is **not** verified. Nothing is verified until printed.
@@ -36,6 +37,6 @@ They do not see these rules. Put in their brief: this file's path, `bin/doctor` 
 
 ## Where things are
 - Fusion client/CLI `fusion/client.py`; helper library `fusion/lib/` (core, sketch, features, joints, view; mm units; concatenated before your script by `--lib`).
-- Print check `printcheck/` (config per project, example in `examples/tablet-stand/printcheck_config.py`); slice check `slicecheck/`.
+- Print check `printcheck/` (config per project, example in `examples/tablet-stand/printcheck_config.py`; `sweep.py` = assembly insertion-path sweep, `MOVES` in the config); slice check `slicecheck/`.
 - Bambu MCP server: fork https://github.com/cmorss/bambustudio-mcp (branch `macos-experiment`), clone `~/code/bambustudio-mcp` on the slicer host; docs/bambu-mcp.md.
 - Tests: `make check` (no Fusion needed). Keep `fusion/lib` and `printcheck/engine.py` compiling (a test checks it) and never add imports of local files to Fusion-side code.

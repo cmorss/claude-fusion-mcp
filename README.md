@@ -54,7 +54,7 @@ Start a new Claude Code session afterwards so it loads the MCP servers.
 | `bin/setup [--dry-run] [--force]` | `claude mcp add -s user` for `fusion` and `bambu` for this machine's topology; fetches the fork onto the slicer host if missing |
 | `bin/tunnel start|stop|status|keepawake|launchd-plist|install-launchd` | the SSH tunnel; keep the Fusion host awake; optional launchd agent (never installed by setup) |
 | `bin/fusion script|shot|read|undo|state|params|timeline|documents|fetch` | Fusion MCP client, read-back, and `fetch` (copy exports from the Fusion host) (`fusion/client.py`) |
-| `bin/printcheck CONFIG.py` | read-only print-readiness check of the live document (`printcheck/`) |
+| `bin/printcheck CONFIG.py` | read-only print-readiness check of the live document, incl. the assembly insertion-path sweep (`printcheck/`; exit 3 on a SWEEP FAIL) |
 | `bin/slicecheck STL_DIR` | Bambu Studio slices with auto supports, report in md + json (`slicecheck/`) |
 | `bin/sync-to-slicer FILES` | copy parts to the slicer host |
 | `bin/install-skill` | symlink `skills/fusion-cad` into `~/.claude/skills` |
@@ -65,7 +65,7 @@ Start a new Claude Code session afterwards so it loads the MCP servers.
 ```
 core/         host config (hosts.toml), command running over ssh, doctor, setup
 fusion/       client.py (MCP client + CLI), lib/ (Fusion API helpers, prepended to scripts), scripts/ (read-back)
-printcheck/   engine.py (runs inside Fusion, read-only), run.py, orient_stl.py, stl_overhangs.py
+printcheck/   engine.py + sweep.py (run inside Fusion, read-only), run.py, orient_stl.py, stl_overhangs.py
 slicecheck/   slicecheck.py (CLI), _remote.py (runs on the slicer host)
 tunnel/       tunnel.py: ssh tunnel, keep-awake, launchd plist
 bin/          wrappers

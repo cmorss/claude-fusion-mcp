@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def test_every_fusion_side_file_compiles():
     files = list((ROOT / "fusion" / "lib").glob("*.py")) + list((ROOT / "fusion" / "scripts").glob("*.py")) + [
-        ROOT / "printcheck" / "engine.py", ROOT / "examples" / "tablet-stand" / "printcheck_config.py"]
+        ROOT / "printcheck" / "engine.py", ROOT / "printcheck" / "sweep.py", ROOT / "examples" / "tablet-stand" / "printcheck_config.py"]
     assert len(files) >= 8
     for f in files:
         py_compile.compile(str(f), doraise=True, cfile=str(ROOT / ".pytest_cache" / (f.name + "c")))
