@@ -28,7 +28,7 @@ Today: **M5 `DeathStar`** = Claude host only. **M4 `M4-Max-64G-Macbook.local`** 
 |---|---|
 | `fusion state [--save F / --diff F]`, `params`, `timeline`, `documents` | read-only read-back of the live document |
 | `fusion script FILE [--lib] [--readonly] [--autosave MSG] [--guard G:N]` | run a Fusion API script (`--lib` prepends `fusion/lib`: sketches, features, joints, views, export) |
-| `fusion shot OUT.png [W H]`, `fusion undo` | screenshot, undo one step |
+| `fusion shot OUT.png [W H]`, `fusion undo`, `fusion fetch REMOTE LOCAL` | screenshot, undo one step, copy exports from the Fusion host |
 | `printcheck CONFIG.py [--tag T]` | read-only print-readiness check (overhangs, knife edges, thin walls, probes, joint sweep) |
 | `slicecheck STL_DIR [--only a,b] [--spec F]` | Bambu Studio CLI slices on the slicer host: grams, support grams and where |
 | `sync-to-slicer FILES` | copy parts to the slicer host |

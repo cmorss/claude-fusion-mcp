@@ -17,6 +17,7 @@ The server is at http://127.0.0.1:27182/mcp on the Fusion host. On any other mac
   client.py params              user parameters only (name, expression, value)
   client.py timeline            timeline names and health only
   client.py documents           open documents (name, saved, product) and the active one
+  client.py fetch REMOTE_PATH LOCAL_DIR   copy a file/dir from the FUSION host (exports land there, e.g. ~/fusion-export)
 """
 import base64
 import json
@@ -193,6 +194,10 @@ def main(argv):
         print(__doc__)
         return 2
     cmd, rest = argv[0], argv[1:]
+    if cmd == "fetch":
+        fetch(rest[0], rest[1])
+        print("fetched %s -> %s" % (rest[0], rest[1]))
+        return 0
     f = Fusion()
     if cmd == "script":
         flags = {}
@@ -259,6 +264,12 @@ def main(argv):
         return 0
     print(__doc__)
     return 2
+
+
+def fetch(remote_path, local_dir):
+    cfg = _config.load()
+    Path(local_dir).mkdir(parents=True, exist_ok=True)
+    hostrun.rsync_from(cfg.fusion, remote_path, local_dir)
 
 
 if __name__ == "__main__":

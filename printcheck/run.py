@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the read-only print-readiness check on the ACTIVE Fusion document.
 
-  python3 printcheck/run.py CONFIG.py [--tag TAG] [--out DIR] [--guard GROUP:NAME]
+  python3 printcheck/run.py CONFIG.py [--tag TAG] [--out DIR] [--guard GROUP:NAME] [--min-angle DEG]
 
 CONFIG.py is the per-project config (see examples/tablet-stand/printcheck_config.py): PARTS with print orientations,
 probes, allow-list, joint sweep. It is plain Python, prepended to the engine and run inside Fusion (so `pv`, `math`,
@@ -17,8 +17,11 @@ sys.path.insert(0, str(HERE.parent))
 from fusion import client  # noqa: E402
 
 
-def build_source(config_path, guard=None):
-    return client.prelude(["core"], guard) + "\n" + Path(config_path).read_text() + "\n" + (HERE / "engine.py").read_text()
+def build_source(config_path, guard=None, min_angle=None):
+    cfg = Path(config_path).read_text()
+    if min_angle is not None:      # override CFG['min_angle'] for this run (e.g. 45 to compare with an older report)
+        cfg += "\ntry:\n    CFG = dict(CFG, min_angle=%r)\nexcept NameError:\n    CFG = dict(min_angle=%r)\n" % (float(min_angle), float(min_angle))
+    return client.prelude(["core"], guard) + "\n" + cfg + "\n" + (HERE / "engine.py").read_text()
 
 
 def main(argv):
@@ -29,13 +32,13 @@ def main(argv):
     opt = {}
     i = 1
     while i < len(argv):
-        if argv[i] in ("--tag", "--out", "--guard"):
+        if argv[i] in ("--tag", "--out", "--guard", "--min-angle"):
             opt[argv[i][2:]] = argv[i + 1]
             i += 2
         else:
             i += 1
     f = client.Fusion()
-    ok, text = client.script_output(f, build_source(cfg, opt.get("guard")), read_only=True, timeout=900)
+    ok, text = client.script_output(f, build_source(cfg, opt.get("guard"), opt.get("min-angle")), read_only=True, timeout=900)
     if not ok:
         print(text)
         return 1

@@ -53,7 +53,7 @@ Start a new Claude Code session afterwards so it loads the MCP servers.
 | `bin/doctor [--json] [--no-mcp]` | this machine's name and roles; config, tunnel, Fusion, Studio, clone, MCP registrations; fix commands |
 | `bin/setup [--dry-run] [--force]` | `claude mcp add -s user` for `fusion` and `bambu` for this machine's topology; fetches the fork onto the slicer host if missing |
 | `bin/tunnel start|stop|status|keepawake|launchd-plist|install-launchd` | the SSH tunnel; keep the Fusion host awake; optional launchd agent (never installed by setup) |
-| `bin/fusion script|shot|read|undo|state|params|timeline|documents` | Fusion MCP client and read-back (`fusion/client.py`) |
+| `bin/fusion script|shot|read|undo|state|params|timeline|documents|fetch` | Fusion MCP client, read-back, and `fetch` (copy exports from the Fusion host) (`fusion/client.py`) |
 | `bin/printcheck CONFIG.py` | read-only print-readiness check of the live document (`printcheck/`) |
 | `bin/slicecheck STL_DIR` | Bambu Studio slices with auto supports, report in md + json (`slicecheck/`) |
 | `bin/sync-to-slicer FILES` | copy parts to the slicer host |
