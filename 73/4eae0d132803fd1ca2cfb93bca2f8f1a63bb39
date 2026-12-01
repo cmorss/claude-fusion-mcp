@@ -1,0 +1,40 @@
+printcheck/sweep.py
+  s_17c3d6c9739b27::t_59a20ddee164ea 1-227
+  s_17c3d6c9739b27::t_6659425ccab975 228-245
+AGENTS.md
+  s_17c3d6c9739b27::t_f878ed7ef7770a 16,40
+README.md
+  s_17c3d6c9739b27::t_489c052cb97fdc 57,68
+docs/fusion-api-pitfalls.md
+  s_17c3d6c9739b27::t_36bd0170711c14 44-48
+docs/review.md
+  s_17c3d6c9739b27::t_15d7dd8b8c599a 3,11-18,31
+examples/tablet-stand/printcheck_config.py
+  s_17c3d6c9739b27::t_133d0d7d48d8b9 1-3,26,47-73,111-121
+printcheck/engine.py
+  s_17c3d6c9739b27::t_964d6c7db173b1 6,11,284-286,317
+printcheck/run.py
+  s_17c3d6c9739b27::t_dc5479c5dd045e 4,9-10,22,24-25,28,37,46,59-63
+skills/fusion-cad/SKILL.md
+  s_17c3d6c9739b27::t_5a033919351e57 32,44
+tests/test_lib_and_client.py
+  s_17c3d6c9739b27::t_e2c47a048c7844 12
+tests/test_sweep.py
+  s_17c3d6c9739b27::t_16b1b7eb767e05 1-107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "734eae0d132803fd1ca2cfb93bca2f8f1a63bb39",
+  "prompts": {},
+  "sessions": {
+    "s_17c3d6c9739b27": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1095f969-8cb3-4517-aae7-cd0a05274dfa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Charlie Morss <charlie.morss@gmail.com>"
+    }
+  }
+}
