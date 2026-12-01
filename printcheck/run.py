@@ -19,13 +19,18 @@ sys.path.insert(0, str(HERE.parent))
 from fusion import client  # noqa: E402
 
 
+CONFIG_NAMES = ('PARTS', 'CFG', 'ALLOW', 'SKIP_SMALL', 'HEAVY_GROUPS', 'ACCEPT_ITEMS', 'ACCEPT_KNIFE', 'BRIDGE_NOTE', 'probes', 'SWEEP', 'MOVES')
+
+
 def build_source(config_path, guard=None, min_angle=None, sweep=True):
     cfg = Path(config_path).read_text()
     if not sweep:
         cfg += "\ntry:\n    CFG = dict(CFG, sweep=False)\nexcept NameError:\n    CFG = dict(sweep=False)\n"
     if min_angle is not None:      # override CFG['min_angle'] for this run (e.g. 45 to compare with an older report)
         cfg += "\ntry:\n    CFG = dict(CFG, min_angle=%r)\nexcept NameError:\n    CFG = dict(min_angle=%r)\n" % (float(min_angle), float(min_angle))
-    return client.prelude(["core"], guard) + "\n" + cfg + "\n" + (HERE / "sweep.py").read_text() + "\n" + (HERE / "engine.py").read_text()
+    # the Fusion script namespace can persist between runs: forget the config names of an earlier run (a removed ACCEPT_KNIFE must really be gone)
+    reset = "for _n in %r:\n    globals().pop(_n, None)\n" % (CONFIG_NAMES,)
+    return client.prelude(["core"], guard) + "\n" + reset + cfg + "\n" + (HERE / "edges.py").read_text() + "\n" + (HERE / "sweep.py").read_text() + "\n" + (HERE / "engine.py").read_text()
 
 
 def main(argv):

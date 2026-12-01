@@ -65,7 +65,7 @@ Start a new Claude Code session afterwards so it loads the MCP servers.
 ```
 core/         host config (hosts.toml), command running over ssh, doctor, setup
 fusion/       client.py (MCP client + CLI), lib/ (Fusion API helpers, prepended to scripts), scripts/ (read-back)
-printcheck/   engine.py + sweep.py (run inside Fusion, read-only), run.py, orient_stl.py, stl_overhangs.py
+printcheck/   engine.py + edges.py + sweep.py (run inside Fusion, read-only), run.py, orient_stl.py, stl_overhangs.py
 slicecheck/   slicecheck.py (CLI), _remote.py (runs on the slicer host)
 tunnel/       tunnel.py: ssh tunnel, keep-awake, launchd plist
 bin/          wrappers

@@ -1,6 +1,6 @@
 # printcheck config for the stand (MASTER copy; ~/code/claude-fusion-mcp/examples/tablet-stand/printcheck_config.py is a snapshot of it).
 # Run: build/printcheck.sh [tag]  (library engine in claude-fusion-mcp/printcheck, read-only; this file is prepended to it and runs inside Fusion).
-# Names that the engine reads: PARTS (required), CFG, ALLOW, SKIP_SMALL, HEAVY_GROUPS, ACCEPT_KNIFE, BRIDGE_NOTE, probes(), SWEEP (joint poses), MOVES (assembly sweep).
+# Names that the engine reads: PARTS (required), CFG, ALLOW, SKIP_SMALL, HEAVY_GROUPS, ACCEPT_ITEMS (per-finding waivers: part, kind, at, tol, reason, evidence; none here), BRIDGE_NOTE, probes(), SWEEP (joint poses), MOVES (assembly sweep).
 
 # component name -> STL stem and the rotation that puts the part in PRINT orientation (applied in order, about world axes)
 PARTS = {
@@ -23,12 +23,7 @@ SKIP_SMALL = {'Shell': (30.0, 3.0)}                   # perforation holes: faces
 ALLOW = [
     'perforation hole faces on the Shell are skipped (blind holes bridge by design)',
     'flat ceilings up to max_bridge (10 mm) across are reported as "bridge" (not flagged): M3/M4 bores, bolt seat, window tops',
-    'Shell/Cup knife edges at the boss-to-wall junction of the shell and where the cup channel sleeve meets the cup wall (cup: z < 12 mm, or radius > 36 mm on the sleeve flanks): not loaded',
 ]
-
-
-def ACCEPT_KNIFE(part, p):
-    return part in ('Shell', 'Ballast Cup') and p[2] < 12.0 and math.hypot(p[0], p[1]) > 36.0
 
 
 def BRIDGE_NOTE(part, b):
@@ -114,7 +109,7 @@ def probes():
         def at(r, x, z): return (r * ca_ - x * sa_, r * sa_ + x * ca_, z)       # radial r, sideways x
         out.append(('Ballast Cup', 'channel %d: boss clearance (void) 0.2 mm inside the boss tip' % k, at(br - pv('boss_d') / 2 - pv('chan_clr') / 2, 0, 30.0), 'out'))
         out.append(('Ballast Cup', 'channel %d: wall under the channel bottom (solid)' % k, at(pv('chan_bottom_r') - cw / 2, 0, 30.0), 'in'))
-        out.append(('Ballast Cup', 'channel %d: side wall beside the channel (solid)' % k, at(br + 3.0, pv('chan_w') / 2 + cw / 2, 30.0), 'in'))
+        out.append(('Ballast Cup', 'channel %d: side wall beside the channel (solid)' % k, at(br + 2.0, pv('chan_w') / 2 + cw / 2, 30.0), 'in'))   # radial br + 2 (was + 3): the mouth is rounded now (chan_mouth_r), the br + 3 corner is void
         out.append(('Ballast Cup', 'channel %d: open at the rim (void)' % k, at(br, 0, pv('cup_top_z') - 0.5), 'out'))
         out.append(('Ballast Cup', 'channel %d: floor under the channel (solid)' % k, at(br + 2.5, 0, pv('cup_floor_t') - 0.5), 'in'))
         out.append(('Ballast Lid', 'lid notch %d: clear of the sleeve (void)' % k, at(pv('chan_inner_r') + 0.05, 0, pv('cup_fill_z') + pv('lid_t') / 2), 'out'))
