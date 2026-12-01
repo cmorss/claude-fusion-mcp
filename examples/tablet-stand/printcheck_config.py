@@ -28,6 +28,13 @@ ACCEPT_ITEMS = [
          reason='Mirror of the Cradle Right waiver: tip of the top hook\'s catch lip (feature "Hook return wall + catch lip"); points sideways in print with a ramp above it, '
                 'not an overhang; the tablet bears near the lip root, not the tip; at worst the last 0.2 mm curls.',
          evidence='renders/finding_2_cradle_left_section.png, renders/finding_2_cradle_right_context.png'),
+    dict(part='Shell', kind='knife', at=(0.7, 28.3, 79.0), tol=1.0,
+         reason='Lip on the downhill side of the 2.5 mm glue vent (feature "Glue vent hole") where it leaves the 46.7 deg roof: any vertical hole through a slope leaves one. '
+                'Nothing bears on it (air/excess-glue vent only), the hole prints vertically with no overhang; at worst the lip prints slightly rounded. Accepted by Charlie 2026-12-01.',
+         evidence='renders/glue_after_sec_x0_zoom.png'),
+    dict(part='Shell', kind='knife', at=(0.0, 30.6, 85.8), tol=1.0,
+         reason='Same glue vent, its lip where it enters the tunnel end face (sloped). Unloaded vent rim; the glued tenon end sits over it with clearance. Accepted by Charlie 2026-12-01.',
+         evidence='renders/glue_after_sec_x0_zoom.png'),
     dict(part='Arm', kind='knife', at=(-87.1, 41.5, -1.6), tol=1.0,
          reason='Rim of the conformal shoulder cut (feature "Conformal shoulder cut"): one 76.9 mm edge whose wedge varies from about 39 to 64 deg, under 60 deg on about half of it '
                 '(printcheck samples the whole edge and reports its sharpest point; any flagged point within tol matches). The rim only seats against the dome; the moment goes '
