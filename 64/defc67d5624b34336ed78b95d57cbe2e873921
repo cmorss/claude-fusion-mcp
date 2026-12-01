@@ -1,0 +1,37 @@
+printcheck/edges.py
+  s_17c3d6c9739b27::t_5567607313332f 1-82
+AGENTS.md
+  s_17c3d6c9739b27::t_e3ae5e891f29e6 17
+README.md
+  s_17c3d6c9739b27::t_b0d23664ce2e41 68
+docs/review.md
+  s_17c3d6c9739b27::t_c5d620d20a2356 21,27,29
+examples/tablet-stand/printcheck_config.py
+  s_17c3d6c9739b27::t_dffff9b09d6a0d 3,112
+printcheck/engine.py
+  s_17c3d6c9739b27::t_4f91794295ccd3 3,5,11-12,21-22,24-26,91-117,124,203,222-224,226-233,235-236,238-253,317-318,324-325,335,337-342
+printcheck/run.py
+  s_17c3d6c9739b27::t_1238f9485f1e2e 22-24,31-33
+skills/fusion-cad/SKILL.md
+  s_17c3d6c9739b27::t_322934c4e66ab8 32,47
+tests/test_edges.py
+  s_17c3d6c9739b27::t_48ff070a86d6b9 1-89
+tests/test_lib_and_client.py
+  s_17c3d6c9739b27::t_6c676e8956ba9a 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "64defc67d5624b34336ed78b95d57cbe2e873921",
+  "prompts": {},
+  "sessions": {
+    "s_17c3d6c9739b27": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1095f969-8cb3-4517-aae7-cd0a05274dfa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Charlie Morss <charlie.morss@gmail.com>"
+    }
+  }
+}
