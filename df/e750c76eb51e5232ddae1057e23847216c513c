@@ -1,0 +1,29 @@
+docs/review.md
+  s_17c3d6c9739b27::t_7d0dfe44a4e64c 27
+examples/tablet-stand/printcheck_config.py
+  s_17c3d6c9739b27::t_ed7fec0f4467e6 20,31-36
+printcheck/edges.py
+  s_17c3d6c9739b27::t_24ea8ff2bbda00 38-87
+printcheck/engine.py
+  s_17c3d6c9739b27::t_9a7512020ffd8a 212-213,225-227,242-256,258-260,342,344
+tests/test_edges.py
+  s_17c3d6c9739b27::t_41542ac99def9e 90-127
+uv.lock
+  s_17c3d6c9739b27::t_8f517410448ab1 1-831
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dfe750c76eb51e5232ddae1057e23847216c513c",
+  "prompts": {},
+  "sessions": {
+    "s_17c3d6c9739b27": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1095f969-8cb3-4517-aae7-cd0a05274dfa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Charlie Morss <charlie.morss@gmail.com>"
+    }
+  }
+}
