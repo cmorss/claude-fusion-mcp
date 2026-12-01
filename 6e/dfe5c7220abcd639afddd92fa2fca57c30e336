@@ -1,0 +1,19 @@
+examples/tablet-stand/printcheck_config.py
+  s_17c3d6c9739b27::t_ad3e22ad272a08 3,20-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6edfe5c7220abcd639afddd92fa2fca57c30e336",
+  "prompts": {},
+  "sessions": {
+    "s_17c3d6c9739b27": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1095f969-8cb3-4517-aae7-cd0a05274dfa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Charlie Morss <charlie.morss@gmail.com>"
+    }
+  }
+}
