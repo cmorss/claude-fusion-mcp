@@ -5,7 +5,7 @@ description: Design, model, edit, review, slice or 3D print a part or assembly w
 
 # fusion-cad: design 3D-printable parts with Claude + Fusion + Bambu Studio
 
-Project-independent. The tooling lives in **`~/code/claude-fusion-mcp`** (read its `AGENTS.md`, it has the same rules in repo form). The Bambu Studio MCP server is the macOS-patched fork **`cmorss/bambustudio-mcp`** (public, default branch `macos-experiment`, clone at `~/code/bambustudio-mcp` on the slicer host). If the repo is missing on this machine: copy it from the machine that has it (`rsync -a cmorss@<host>:code/claude-fusion-mcp/ ~/code/claude-fusion-mcp/`; it is a local git repo for now, not on GitHub), then `bin/install-skill`.
+Project-independent. The tooling lives in **`~/code/claude-fusion-mcp`** (read its `AGENTS.md`, it has the same rules in repo form). The Bambu Studio MCP server is the macOS-patched fork **`cmorss/bambustudio-mcp`** (public, default branch `macos-experiment`, clone at `~/code/bambustudio-mcp` on the slicer host). Both are on GitHub: the tooling is the **private** repo `cmorss/claude-fusion-mcp`. If it is missing on this machine: `git clone git@github.com:cmorss/claude-fusion-mcp.git ~/code/claude-fusion-mcp && ~/code/claude-fusion-mcp/bin/install-skill`. If it is there but may be stale: `git -C ~/code/claude-fusion-mcp pull --ff-only`. Per-machine config (`~/.config/claude-fusion/hosts.toml`) is never in git; `bin/doctor` says how to create it.
 
 ## Step 1 (always): find out which machine you are on
 ```

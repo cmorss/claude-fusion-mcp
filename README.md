@@ -93,3 +93,13 @@ Nothing here has been verified by a test print; slicer numbers are estimates.
 ## Licence / provenance
 
 Extracted from a tablet-stand project (2026-11-30; see `examples/tablet-stand`). The Bambu MCP server is a separate AGPL project (fork linked above); this repo does not copy its code.
+
+## Install on a machine
+
+```bash
+git clone git@github.com:cmorss/claude-fusion-mcp.git ~/code/claude-fusion-mcp
+~/code/claude-fusion-mcp/bin/install-skill
+~/code/claude-fusion-mcp/bin/doctor
+```
+
+Update with `git -C ~/code/claude-fusion-mcp pull --ff-only`. The repo is private (`cmorss/claude-fusion-mcp`); `hosts.toml` (per-machine config) is git-ignored. The Bambu Studio MCP server is the public fork [cmorss/bambustudio-mcp](https://github.com/cmorss/bambustudio-mcp) (branch `macos-experiment`), cloned at `~/code/bambustudio-mcp` on the slicer host.
