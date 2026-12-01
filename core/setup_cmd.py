@@ -38,7 +38,9 @@ def bambu_add(cfg, slicer_home, uv):
     sh = cfg.slicer
     if sh.is_local:
         envargs = " ".join("-e %s" % shlex.quote("%s=%s" % kv) for kv in env.items())
-        return "claude mcp add -s user %s bambu -- %s run --directory %s --frozen bambustudio-mcp" % (envargs, shlex.quote(uv), shlex.quote(repo))
+        # The server name must come BEFORE the -e flags: `-e` is variadic in `claude mcp add` and
+        # would otherwise swallow the name as one more KEY=value ("Invalid environment variable format: bambu").
+        return "claude mcp add -s user bambu %s -- %s run --directory %s --frozen bambustudio-mcp" % (envargs, shlex.quote(uv), shlex.quote(repo))
     remote_cmd = "cd %s && %s %s run --frozen bambustudio-mcp" % (
         shlex.quote(repo), " ".join("%s=%s" % (k, shlex.quote(v)) for k, v in env.items()), shlex.quote(uv))
     ssh = " ".join(shlex.quote(a) for a in sh.ssh_base()[:-1])
