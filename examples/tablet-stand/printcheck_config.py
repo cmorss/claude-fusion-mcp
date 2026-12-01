@@ -1,6 +1,6 @@
 # printcheck config for the stand (MASTER copy; ~/code/claude-fusion-mcp/examples/tablet-stand/printcheck_config.py is a snapshot of it).
 # Run: build/printcheck.sh [tag]  (library engine in claude-fusion-mcp/printcheck, read-only; this file is prepended to it and runs inside Fusion).
-# Names that the engine reads: PARTS (required), CFG, ALLOW, SKIP_SMALL, HEAVY_GROUPS, ACCEPT_ITEMS (per-finding waivers: part, kind, at, tol, reason, evidence; none here), BRIDGE_NOTE, probes(), SWEEP (joint poses), MOVES (assembly sweep).
+# Names that the engine reads: PARTS (required), CFG, ALLOW, SKIP_SMALL, HEAVY_GROUPS, ACCEPT_ITEMS (per-finding waivers: part, kind, at, tol, reason, evidence; two here, see below), BRIDGE_NOTE, probes(), SWEEP (joint poses), MOVES (assembly sweep).
 
 # component name -> STL stem and the rotation that puts the part in PRINT orientation (applied in order, about world axes)
 PARTS = {
@@ -16,6 +16,23 @@ PARTS = {
 
 CFG = dict(min_angle=46.0,   # Bambu Studio's auto supports flag faces at exactly 45.0 deg: design for 46+ (docs/printing.md)
            max_bridge=10.0, min_wall=1.2, pattern_prefixes=('Rows', 'Around', 'Apex ring', 'Pattern'))
+
+# Per-item waivers (library edges.py ACCEPT_ITEMS): one entry per reported point, `at` in print orientation as printcheck reports it. Each was checked with
+# a close-up/section render and the load path first (renders/finding_*.png). Nothing is accepted by region.
+ACCEPT_ITEMS = [
+    dict(part='Cradle Right', kind='knife', at=(52.5, -201.0, 69.3), tol=1.0,
+         reason='Tip of the top hook\'s catch lip (feature "Hook return wall + catch lip"): in print the tip points sideways with a ramp above it, so it is not an overhang; '
+                'the tablet bears on the lip near its root, not on the tip; at worst the last 0.2 mm of the tip curls.',
+         evidence='renders/finding_2_cradle_right_section.png, renders/finding_2_cradle_right_context.png'),
+    dict(part='Cradle Left', kind='knife', at=(-52.5, -201.0, 69.3), tol=1.0,
+         reason='Mirror of the Cradle Right waiver: tip of the top hook\'s catch lip (feature "Hook return wall + catch lip"); points sideways in print with a ramp above it, '
+                'not an overhang; the tablet bears near the lip root, not the tip; at worst the last 0.2 mm curls.',
+         evidence='renders/finding_2_cradle_left_section.png, renders/finding_2_cradle_right_context.png'),
+    dict(part='Arm', kind='knife', at=(-87.9, 40.9, 4.1), tol=3.0,
+         reason='Rim of the conformal shoulder cut (feature "Conformal shoulder cut"), a 39-60 deg knife edge along about 57 mm, reported at one sample point: the rim only seats '
+                'against the dome; the moment goes through the neck, tenon and tunnel. The flush seat was chosen on purpose (a 1 mm rim round was removed because it left a visible groove, see FUSION-NOTES).',
+         evidence='renders/finding_4_arm_section.png, renders/finding_4_arm_context.png'),
+]
 
 HEAVY_GROUPS = ['Perforations']                       # timeline groups to suppress before running (3,000 hole faces make it 56 s instead of 0.7 s)
 SKIP_SMALL = {'Shell': (30.0, 3.0)}                   # perforation holes: faces < 30 mm2 and < 3 mm across are skipped
