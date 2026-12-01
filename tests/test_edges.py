@@ -87,3 +87,41 @@ def test_convexity_from_step_vectors(ed):
     assert _wedge(ed, 0, 90, "narrow") is False     # square inside corner
     assert _wedge(ed, 0, 90, "wide") is True        # square outside corner
     assert ed.edge_is_convex((0, 1, 0), (0, 1, 0), (1, 0, 0), (1, 0, 0)) is None   # coplanar: undecided
+
+
+def test_edges_are_sampled_along_their_whole_length(ed):
+    ts = ed.edge_sample_ts(77.0)                           # the stand's arm rim: one 77 mm edge whose angle varies along it
+    assert len(ts) == 20 and all(0 < t < 1 for t in ts)    # every 4 mm or closer, never at the shared end vertices
+    assert max(b - a for a, b in zip(ts, ts[1:])) <= 4.0 / 77.0 + 1e-9
+    assert len(ed.edge_sample_ts(1.0)) == 3                # short edges: at least 3 points
+    assert len(ed.edge_sample_ts(1000.0)) == 25            # capped
+
+
+def test_edge_reported_at_its_sharpest_point(ed):
+    # blunt at the first samples, sharp in the middle: the old first-sample rule missed this edge completely
+    samples = [None, None, dict(kind='knife', angle=52.0, severe=False, at=(1, 0, 0)),
+               dict(kind='knife', angle=38.9, severe=False, at=(2, 0, 0)), None]
+    w = ed.sharpest(samples)
+    assert w['angle'] == 38.9 and w['at'] == (2, 0, 0)
+    assert (w['n_flagged'], w['n_samples']) == (2, 5)
+    assert ed.sharpest([None, None]) is None
+
+
+def test_waiver_matches_any_flagged_point_of_the_edge(ed):
+    it = dict(part='Cradle Right', kind='knife', at=(52.5, -201.0, 69.3), tol=1.0, reason='r', evidence='e')
+    samples = [dict(kind='knife', angle=47.5, severe=False, at=(46.9 + 3.75 * i, -201.0, 69.3)) for i in range(8)]   # constant angle, 3.75 mm apart
+    w = ed.sharpest(samples)
+    assert w['at'] == (46.9, -201.0, 69.3)                 # reported point moved away from the waiver's point...
+    how, got = ed.accept_edge('Cradle Right', w, [it])
+    assert how == 'item' and got is it                     # ...but the edge still matches it
+    assert ed.accept_edge('Cradle Left', w, [it]) == (None, None)
+
+
+def test_waiver_between_two_samples_still_matches_but_not_off_the_edge(ed):
+    path = [(0.0, 0, 0), (3.75, 0, 0), (7.5, 0, 0)]
+    f = dict(kind='knife', angle=47.5, severe=False, at=path[0], flagged_path=path)
+    on = dict(part='P', kind='knife', at=(5.6, 0.0, 0.0), tol=1.0, reason='r', evidence='e')    # 1.85 mm from the nearest sample, on the edge
+    off = dict(on, at=(5.6, 2.0, 0.0))                                                         # 2 mm beside the edge
+    assert ed.accept_edge('P', f, [on])[0] == 'item'
+    assert ed.accept_edge('P', f, [off]) == (None, None)
+    assert ed.accept_edge('P', dict(f, severe=True), [], accept_knife=lambda p, a: True) == (None, None)   # region never accepts severe

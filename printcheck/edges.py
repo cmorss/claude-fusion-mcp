@@ -35,6 +35,56 @@ def classify_edge(phi_deg, convex, knife_deg=60.0, crevice_deg=60.0, tangent_deg
     return None
 
 
+def edge_sample_ts(length_mm, spacing_mm=4.0, n_min=3, n_max=25):
+    """Parameters (0..1) at which to judge an edge: evenly spread over its WHOLE length, at most spacing_mm apart (n_min..n_max points),
+    never at the ends (vertices are shared with other edges). An edge's angle can change along it (a rim cut by a curved surface):
+    judging it from one point misses the sharp stretch."""
+    n = max(n_min, min(n_max, int(math.ceil(max(length_mm, 0.0) / spacing_mm))))
+    return [(i + 0.5) / n for i in range(n)]
+
+
+def sharpest(findings):
+    """findings = [dict(kind, angle, severe, ...) or None per sample] -> the narrowest wedge, with n_flagged / n_samples added; None if none."""
+    hits = [f for f in findings if f]
+    if not hits:
+        return None
+    w = dict(min(hits, key=lambda f: f['angle']))
+    w['n_flagged'], w['n_samples'] = len(hits), len(findings)
+    w['flagged_at'] = [f['at'] for f in sorted(hits, key=lambda f: f['angle']) if 'at' in f]   # sharpest first
+    w['flagged_path'] = [f['at'] for f in findings if f and 'at' in f]                         # along the edge, in sample order
+    return w
+
+
+def _dist_point_segment(p, a, b):
+    ab = [b[i] - a[i] for i in range(3)]
+    ap = [p[i] - a[i] for i in range(3)]
+    L2 = sum(x * x for x in ab)
+    t = 0.0 if L2 == 0 else max(0.0, min(1.0, sum(ap[i] * ab[i] for i in range(3)) / L2))
+    return math.sqrt(sum((ap[i] - t * ab[i]) ** 2 for i in range(3)))
+
+
+def path_distance(p, path):
+    """distance (mm) from point p to the polyline through `path` (sample points along an edge, in order); a single point counts as a point."""
+    if not path:
+        return float('inf')
+    if len(path) == 1:
+        return _dist_point_segment(p, path[0], path[0])
+    return min(_dist_point_segment(p, path[i], path[i + 1]) for i in range(len(path) - 1))
+
+
+def accept_edge(part, f, items, accept_knife=None):
+    """accept_edge_finding for a whole edge. A per-item waiver matches if its `at` is within `tol` of the flagged stretch of the edge
+    (the polyline through its flagged sample points, in order), not just of the reported sharpest point: that point moves along an edge of
+    constant angle, and samples can be further apart than tol. The legacy region filter is asked at the sharpest point. -> (how, item)."""
+    path = f.get('flagged_path') or [f['at']]
+    for it in items or []:
+        if it['part'] != part or it['kind'] not in (f['kind'], 'any'):
+            continue
+        if path_distance(it['at'], path) <= it['tol']:
+            return 'item', it
+    return accept_edge_finding(part, f['kind'], f['angle'], f['severe'], f['at'], [], accept_knife)
+
+
 ACCEPT_KINDS = ('knife', 'crevice', 'any')
 
 

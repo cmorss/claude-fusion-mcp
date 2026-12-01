@@ -17,7 +17,7 @@ PARTS = {
 CFG = dict(min_angle=46.0,   # Bambu Studio's auto supports flag faces at exactly 45.0 deg: design for 46+ (docs/printing.md)
            max_bridge=10.0, min_wall=1.2, pattern_prefixes=('Rows', 'Around', 'Apex ring', 'Pattern'))
 
-# Per-item waivers (library edges.py ACCEPT_ITEMS): one entry per reported point, `at` in print orientation as printcheck reports it. Each was checked with
+# Per-item waivers (library edges.py ACCEPT_ITEMS): one entry per edge; `at` = a flagged point of the edge in print orientation as printcheck reports it (it matches if any flagged sample point of the edge is within tol). Each was checked with
 # a close-up/section render and the load path first (renders/finding_*.png). Nothing is accepted by region.
 ACCEPT_ITEMS = [
     dict(part='Cradle Right', kind='knife', at=(52.5, -201.0, 69.3), tol=1.0,
@@ -28,13 +28,12 @@ ACCEPT_ITEMS = [
          reason='Mirror of the Cradle Right waiver: tip of the top hook\'s catch lip (feature "Hook return wall + catch lip"); points sideways in print with a ramp above it, '
                 'not an overhang; the tablet bears near the lip root, not the tip; at worst the last 0.2 mm curls.',
          evidence='renders/finding_2_cradle_left_section.png, renders/finding_2_cradle_right_context.png'),
-    dict(part='Arm', kind='knife', at=(-87.9, 40.9, 4.1), tol=3.0,
-         reason='Rim of the conformal shoulder cut (feature "Conformal shoulder cut"), a 39-60 deg knife edge along about 57 mm, reported at one sample point: the rim only seats '
-                'against the dome; the moment goes through the neck, tenon and tunnel. The flush seat was chosen on purpose (a 1 mm rim round was removed because it left a visible groove, see FUSION-NOTES).',
-         evidence='renders/finding_4_arm_section.png, renders/finding_4_arm_context.png',
-         # 2026-12-01 (step 36): since the bolt hole is gone the rim is one 76.9 mm edge; the engine's single sample per edge (t = 0.25) no longer lands on the <60 deg part,
-         # so this waiver is not matched any more (a probe at t = 0.5 finds 38.9 deg at (-86.9, 41.6, 0.3), the same rim). Tolerance deliberately not widened.
-         ),
+    dict(part='Arm', kind='knife', at=(-87.1, 41.5, -1.6), tol=1.0,
+         reason='Rim of the conformal shoulder cut (feature "Conformal shoulder cut"): one 76.9 mm edge whose wedge varies from about 39 to 64 deg, under 60 deg on about half of it '
+                '(printcheck samples the whole edge and reports its sharpest point; any flagged point within tol matches). The rim only seats against the dome; the moment goes '
+                'through the neck, tenon and tunnel. The flush seat was chosen on purpose (a 1 mm rim round was removed because it left a visible groove, see FUSION-NOTES). '
+                'The THIN 0.15 mm report at the "Conformal shoulder cut" is the same rim tip.',
+         evidence='renders/finding_4_arm_section.png, renders/finding_4_arm_context.png'),
 ]
 
 HEAVY_GROUPS = ['Perforations']                       # timeline groups to suppress before running (3,000 hole faces make it 56 s instead of 0.7 s)

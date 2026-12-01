@@ -209,7 +209,8 @@ def analyse(part, R, rep, t0):
             continue
         evc = e.evaluator
         ok, a, b = evc.getParameterExtents()
-        for t in (0.25, 0.5, 0.75):
+        samples = []                                   # one classification per sample point; the edge is reported at its sharpest
+        for t in edge_sample_ts(e.length * 10):
             prm = a + (b - a) * t
             try:
                 ok, p = evc.getPointAtParameter(prm)
@@ -221,8 +222,9 @@ def analyse(part, R, rep, t0):
             nA, nB = V(na), V(nb)
             tt = norm(V(tv))
             raw = math.degrees(math.acos(max(-1.0, min(1.0, dot(nA, nB)))))
-            if raw < 5 or raw > 175 or 60 < raw < 120:       # tangent either way, or too open whatever the normals' signs are
-                break
+            if raw < 5 or raw > 175 or 60 < raw < 120:       # tangent either way, or too open whatever the normals' signs are (here)
+                samples.append(None)
+                continue
             # A point on each face a little way from the edge (in the face, perpendicular to the edge). The outward normal is decided THERE:
             # probing at the edge itself is wrong for a narrow wedge (the offset point lands inside the other face's material).
             nAo = _outward(body, fa_, p, tt, nA)
@@ -237,21 +239,25 @@ def analyse(part, R, rep, t0):
                 continue
             f = classify_edge(phi, convex, CFG['knife_angle'], CFG['crevice_angle'])
             if f:
-                at_ = tuple(round(c, 1) for c in mv(R, P(p)))
-                how, it = accept_edge_finding(part, f['kind'], f['angle'], f['severe'], at_, ACCEPT_ITEMS, ACCEPT_KNIFE if _HAS_ACCEPT_KNIFE else None)
-                rec = dict(kind=f['kind'], angle=round(f['angle'], 1), len=round(e.length * 10, 1), at=at_,
-                           faces=[round(fa_.area * 100, 1), round(fb_.area * 100, 1)], severe=f['severe'])
-                if how:
-                    rec['accepted'] = how
-                    rec['reason'] = it['reason'] if it else 'region filter ACCEPT_KNIFE (discouraged)'
-                    out['accepted'].append(rec)
-                    if f['kind'] == 'knife':
-                        out['knife_accepted'] += 1
-                    else:
-                        out['crevice_accepted'] += 1
+                f['at'] = tuple(round(c, 1) for c in mv(R, P(p)))
+            samples.append(f)
+        f = sharpest(samples)
+        if f:
+            at_ = f['at']
+            how, it = accept_edge(part, f, ACCEPT_ITEMS, ACCEPT_KNIFE if _HAS_ACCEPT_KNIFE else None)
+            rec = dict(kind=f['kind'], angle=round(f['angle'], 1), len=round(e.length * 10, 1), at=at_,
+                       faces=[round(fa_.area * 100, 1), round(fb_.area * 100, 1)], severe=f['severe'],
+                       flagged='%d/%d' % (f['n_flagged'], f['n_samples']))
+            if how:
+                rec['accepted'] = how
+                rec['reason'] = it['reason'] if it else 'region filter ACCEPT_KNIFE (discouraged)'
+                out['accepted'].append(rec)
+                if f['kind'] == 'knife':
+                    out['knife_accepted'] += 1
                 else:
-                    out['knife' if f['kind'] == 'knife' else 'crevice'].append(rec)
-            break
+                    out['crevice_accepted'] += 1
+            else:
+                out['knife' if f['kind'] == 'knife' else 'crevice'].append(rec)
     rep[part] = out
     return out
 
@@ -333,9 +339,9 @@ def run(context):
         for o in sorted(r['overhang'], key=lambda o: -o['area'])[:6]:
             L.append('    OVERHANG %-8.1f mm2 nz %.2f at x %s y %s z %s  face %d [%s]%s' % (o['area'], o['nz'], o['x'], o['y'], o['z'], o['face'], o['feature'], ' flat, across %.1f mm' % o['across'] if o['across'] is not None else ''))
         for k in sorted(r['knife'], key=lambda k: k['angle'])[:5]:
-            L.append('    KNIFE %.1f deg  length %.1f mm at %s  (faces %s mm2)%s' % (k['angle'], k['len'], k['at'], k['faces'], ' SEVERE' if k['severe'] else ''))
+            L.append('    KNIFE %.1f deg  length %.1f mm at %s  (sharpest point; %s samples flagged; faces %s mm2)%s' % (k['angle'], k['len'], k['at'], k.get('flagged', '?'), k['faces'], ' SEVERE' if k['severe'] else ''))
         for k in sorted(r['crevice'], key=lambda k: k['angle'])[:5]:
-            L.append('    CREVICE %.1f deg void  length %.1f mm at %s  (faces %s mm2)%s' % (k['angle'], k['len'], k['at'], k['faces'], ' SEVERE' if k['severe'] else ''))
+            L.append('    CREVICE %.1f deg void  length %.1f mm at %s  (sharpest point; %s samples flagged; faces %s mm2)%s' % (k['angle'], k['len'], k['at'], k.get('flagged', '?'), k['faces'], ' SEVERE' if k['severe'] else ''))
         for k in sorted(r['accepted'], key=lambda k: k['angle'])[:5]:
             L.append('    ACCEPTED %s %.1f deg  length %.1f mm at %s%s: %s' % (k['kind'].upper(), k['angle'], k['len'], k['at'], ' (SEVERE)' if k['severe'] else '', k['reason']))
         if len(r['accepted']) > 5:
