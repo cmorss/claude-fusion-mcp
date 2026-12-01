@@ -28,8 +28,10 @@ def test_claude_on_the_fusion_and_slicer_host_needs_no_tunnel_and_runs_bambu_loc
     steps = setup_cmd.plan(c, "/repo", FACTS, {})
     cmds = commands(steps)
     assert not any("tunnel" in x for x in cmds)
-    bambu = [x for x in cmds if " bambu -- " in x][0]
+    bambu = [x for x in cmds if " bambu " in x][0]
     assert "ssh" not in bambu and "run --directory" in bambu and "-e BAMBUSTUDIO_EXECUTABLE=" in bambu
+    # the name must precede the variadic -e flags, or `claude mcp add` reads it as an env var
+    assert bambu.index(" bambu ") < bambu.index(" -e ")
 
 
 def test_existing_registration_is_skipped_unless_forced():
