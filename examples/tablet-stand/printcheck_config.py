@@ -31,7 +31,10 @@ ACCEPT_ITEMS = [
     dict(part='Arm', kind='knife', at=(-87.9, 40.9, 4.1), tol=3.0,
          reason='Rim of the conformal shoulder cut (feature "Conformal shoulder cut"), a 39-60 deg knife edge along about 57 mm, reported at one sample point: the rim only seats '
                 'against the dome; the moment goes through the neck, tenon and tunnel. The flush seat was chosen on purpose (a 1 mm rim round was removed because it left a visible groove, see FUSION-NOTES).',
-         evidence='renders/finding_4_arm_section.png, renders/finding_4_arm_context.png'),
+         evidence='renders/finding_4_arm_section.png, renders/finding_4_arm_context.png',
+         # 2026-12-01 (step 36): since the bolt hole is gone the rim is one 76.9 mm edge; the engine's single sample per edge (t = 0.25) no longer lands on the <60 deg part,
+         # so this waiver is not matched any more (a probe at t = 0.5 finds 38.9 deg at (-86.9, 41.6, 0.3), the same rim). Tolerance deliberately not widened.
+         ),
 ]
 
 HEAVY_GROUPS = ['Perforations']                       # timeline groups to suppress before running (3,000 hole faces make it 56 s instead of 0.7 s)
@@ -39,7 +42,7 @@ SKIP_SMALL = {'Shell': (30.0, 3.0)}                   # perforation holes: faces
 
 ALLOW = [
     'perforation hole faces on the Shell are skipped (blind holes bridge by design)',
-    'flat ceilings up to max_bridge (10 mm) across are reported as "bridge" (not flagged): M3/M4 bores, bolt seat, window tops',
+    'flat ceilings up to max_bridge (10 mm) across are reported as "bridge" (not flagged): M3 bores, window tops',
 ]
 
 
@@ -47,7 +50,7 @@ def BRIDGE_NOTE(part, b):
     if part == 'Shell' and b['across'] is not None and b['across'] <= 4.5 and float(b['z'].split('..')[0]) < 8:
         return 'accepted: insert-bore ceiling'
     if part == 'Shell' and b['across'] is not None and b['across'] <= 10:
-        return 'accepted: bolt-head seat <= 10 mm'
+        return 'accepted: small flat ceiling <= 10 mm'
     return 'WARN closed-cavity flat ceiling' if part == 'Shell' else ''
 
 
@@ -94,14 +97,22 @@ def probes():
     s_end = -(pv('tenon_len') + 0.6)
     out = []
     tw, tx, tf, cl = pv('tenon_w') + pv('tenon_clr'), pv('tenon_x') + pv('tenon_clr'), pv('tenon_f') + 0.6 * pv('tenon_clr'), 2.5
-    for lab, (x, ww) in (('centre', (0, 0)), ('upper-rear corner', (0, -0.85 * tw)), ('lower corner (beside the bolt hole)', (2.5, 0.8 * tw)), ('flat +x', (0.85 * tx, 0.3 * tf)), ('flat -x', (-0.85 * tx, -0.3 * tf))):
+    for lab, (x, ww) in (('centre', (0, 0)), ('upper-rear corner', (0, -0.85 * tw)), ('lower corner (beside the vent)', (2.5, 0.8 * tw)), ('flat +x', (0.85 * tx, 0.3 * tf)), ('flat -x', (-0.85 * tx, -0.3 * tf))):
         p = sec(s_end, x, ww)
         out.append(('Shell', 'solid 2.5 mm behind the tenon tunnel end: ' + lab, (p[0] - cl * ax[0], p[1] - cl * ax[1], p[2] - cl * ax[2]), 'in'))
     out.append(('Shell', 'tunnel interior (axis, s=-5)', sec(-5.0, 0, 0), 'out'))
-    out.append(('Shell', 'bolt hole interior', (0.0, pv('y_bolt'), pv('z_seat') + 3.0), 'out'))
+    # glue vent (step 36): vertical 2.5 mm bore at x = 0, y = y_vent from the roof (z_vent_lo + 1 mm + ...) up into the tunnel's end face; open along its axis,
+    # solid 2.5 mm beside it, and the roof under it is plain cone (no seat pocket: solid at 1.9 mm off the axis at the roof height)
+    rv = pv('glue_vent_d') / 2.0
+    roof_z = lambda y: pv('z_top') - pv('inner_apex_drop') - y * pv('roof_tan')
+    for dz in (1.0, 4.0, 7.0):
+        out.append(('Shell', 'glue vent open along its axis (+%.0f mm above the roof)' % dz, (0.0, pv('y_vent'), roof_z(pv('y_vent')) + dz), 'out'))
     for sx in (-1, 1):
-        out.append(('Shell', 'solid beside the bolt hole (+-5 mm, above the seat)', (sx * 5.0, pv('y_bolt'), pv('z_seat') + 6.0), 'in'))
-    out.append(('Shell', 'solid between tunnel and bolt seat (above the seat)', (0.0, pv('y_bolt') + 1.5, pv('z_seat') + 3.0), 'in') if False else ('Shell', 'wall above the dome at the arm exit', (0.0, ys + 8.0 * ca * 0 - 3.0 * ca, zs - 3.0 * sa + 0.0) if False else sec(-3.0, 6.0 + 4.0, 0.0), 'in'))
+        out.append(('Shell', 'solid beside the glue vent (+-%.1f mm in x, above the roof)' % (rv + 1.0), (sx * (rv + 1.0), pv('y_vent'), roof_z(pv('y_vent')) + 4.0), 'in'))
+    out.append(('Shell', 'solid beside the glue vent (front, y + r + 1)', (0.0, pv('y_vent') + rv + 1.0, roof_z(pv('y_vent') + rv + 1.0) + 2.0), 'in'))
+    out.append(('Shell', 'solid beside the glue vent (back, y - r - 1)', (0.0, pv('y_vent') - rv - 1.0, roof_z(pv('y_vent') - rv - 1.0) + 2.0), 'in'))
+    out.append(('Shell', 'no seat pocket: roof solid 4 mm off the vent axis (old seat was 9 mm across)', (0.0, pv('y_vent') + 4.0, roof_z(pv('y_vent') + 4.0) + 0.5), 'in'))
+    out.append(('Shell', 'wall above the dome at the arm exit', sec(-3.0, 6.0 + 4.0, 0.0), 'in'))
     PY, PZ = pv('pivot_y'), pv('pivot_z')
     for n, sx in (('Cradle Right', 1), ('Cradle Left', -1)):
         v_root = pv('hh0') + pv('v_clr_top') + pv('ret_t') - pv('tongue_len')
@@ -116,6 +127,11 @@ def probes():
     out.append(('Arm', 'M5 pivot hole centre (void)', (0.0, PY, PZ), 'out'))
     out.append(('Arm', 'lug wall beside the hole', (0.0, PY + 5.2, PZ), 'in'))
     out.append(('Arm', 'tenon core', sec(-10.0, 0, 0), 'in'))
+    # step 36: the tenon is solid (glued in): where the M4 bolt hole and the captive nut pocket used to be
+    out.append(('Arm', 'tenon solid at the old bolt axis (s = vent_s)', sec(pv('vent_s'), 0, 0), 'in'))
+    out.append(('Arm', 'tenon solid, 3 mm off the axis in x (old teardrop apex)', sec(pv('vent_s'), 3.0, 0), 'in'))
+    out.append(('Arm', 'tenon solid at the old nut pocket (+x side)', sec(pv('vent_s'), 4.5, 0), 'in'))
+    out.append(('Arm', 'tenon solid where the vertical bore left the tenon end', sec(-(pv('tenon_len') - 1.0), 0, 5.0), 'in'))
     out.append(('Disc', 'M5 hole centre (void)', (pv('ear_gap') / 2 + pv('ear_t') / 2, PY, PZ), 'out'))
     out.append(('Disc', 'disc plate centre', (20.0, PY + pv('disc_back_n') + pv('disc_t') * 0.75, PZ + 10.0), 'in'))
     out.append(('Ballast Cup', 'cable notch (void)', (0.0, -pv('r_out') + 2.0, 0.6), 'out'))
